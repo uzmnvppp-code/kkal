@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="uz"><meta charset="utf-8">
+<title>Kun Rejam</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f1;--card:#fff;--ink:#10302b;--mut:#5b726d;--line:#cfdfda;--acc:#0b6e63;--on:#fff;--sun:#ffc53d;--ok:#1f9d4c;--bad:#c4382b;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1d1b;--card:#152b28;--ink:#e6f2ef;--mut:#99b3ad;--line:#2a4641;--acc:#4fc3b0;--on:#08201c;--ok:#4cc977;--bad:#ff7b6e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1d1b;--card:#152b28;--ink:#e6f2ef;--mut:#99b3ad;--line:#2a4641;--acc:#4fc3b0;--on:#08201c;--ok:#4cc977;--bad:#ff7b6e;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1,h2,.big{font-family:'Bricolage Grotesque',sans-serif;margin:0}h1{font-size:26px}h2{font-size:20px;margin:18px 0 8px}
+header,.row{display:flex;gap:8px;align-items:center}header{justify-content:space-between}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+label{display:block;margin:10px 0;color:var(--mut)}label>*{display:block;width:100%;margin-top:4px}
+button{cursor:pointer}.pri{background:var(--acc);color:var(--on);border:0;font-weight:600}.wide{width:100%;margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}nav [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sum{background:linear-gradient(100deg,var(--sun),#ff9f6b);color:#2b1d05;border-radius:22px 22px 8px 8px;padding:18px}.big{font-size:42px;line-height:1.1}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .t{width:48px;font-weight:600;color:var(--acc);flex:none}.item .n{flex:1;overflow-wrap:anywhere}
+.ck{width:34px;height:34px;flex:none;border-radius:50%;padding:0;color:transparent}.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.x{border:0;background:none;color:var(--mut)}
+.warn{background:var(--bad);color:#fff;border-radius:12px;padding:12px;font-weight:600;margin:10px 0}
+.m{color:var(--mut);font-size:14px}[hidden]{display:none!important}
+</style>
+<main>
+<header><h1>Kun Rejam</h1><button id="pb" hidden>Profil</button></header>
+<p id="load">Yuklanmoqda…</p>
+<section id="s0" hidden><p>Ma’lumotlaringiz barcha qurilmalarda saqlanishi uchun kiring.</p><button class="pri wide" id="gin">Google bilan kirish</button></section>
+
+<section id="s1" hidden><h2>1/2. Hozirgi holatingiz</h2>
+<label>Turar joy<input id="city"></label>
+<label>Jins<select id="sex"><option value="m">Erkak</option><option value="f">Ayol</option></select></label>
+<label>Yosh<input id="age" type="number"></label>
+<label>Vazn (kg)<input id="kg" type="number"></label>
+<label>Bo‘y (sm)<input id="cm" type="number"></label>
+<label>O‘qish yo‘nalishi<input id="field"></label>
+<label>Ingliz tili darajasi<select id="eng"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option></select></label>
+<button class="pri wide" id="next">Davom etish</button></section>
+
+<section id="s2" hidden><h2>2/2. Maqsadlaringiz</h2>
+<label>Maqsad vazn (kg)<input id="goal" type="number"></label>
+<label>Maqsad daraja (CEFR Multilevel)<select id="eng2"><option>B1</option><option selected>B2</option><option>C1</option></select></label>
+<label>Tashlamoqchi bo‘lgan odatlar (vergul bilan)<input id="bad" placeholder="kech uxlash, shirin ichimlik"></label>
+<button class="pri wide" id="save">Rejamni tuzish</button><button class="wide" id="back">Orqaga</button></section>
+<p id="err" class="warn" role="alert" hidden></p>
+
+<section id="app" hidden>
+<nav><button data-v="day">Kun tartibi</button><button data-v="task">Vazifalar</button><button data-v="cal">Kaloriya</button></nav>
+<div id="day"><div class="sum" id="dsum"></div><h2>Suv va harakat</h2><div id="track"></div><div id="plan"></div>
+<div class="row" style="margin-top:10px"><input id="pt" type="time" aria-label="Vaqt"><input id="pn" placeholder="Yangi mashg‘ulot" style="flex:1"><button id="padd">Qo‘shish</button></div>
+<h2>Bugun o‘zimni tiydim</h2><div id="habits"></div></div>
+<div id="task"><h2>Ertangi ishlarni yozing</h2>
+<div class="row"><input id="tn" placeholder="Qayerga borasiz, nima qilasiz?" style="flex:1"><button class="pri" id="tadd">Qo‘shish</button></div>
+<label>Sana<input id="td" type="date"></label><div id="tasks"></div></div>
+<div id="cal"><div class="sum" id="csum"></div><div id="over" class="warn" role="alert" hidden></div>
+<label>Ovqat nomi va miqdori<input id="fn" placeholder="osh, 1 kosa"></label>
+<label>Kkal (bilsangiz)<input id="fk" type="number"></label>
+<label id="pl">Yoki ovqat rasmi<input id="fp" type="file" accept="image/*"></label>
+<button class="pri wide" id="fadd">Hisoblab qo‘shish</button><p class="m" id="fmsg">AI bahosi taxminiy.</p><div id="foods"></div></div>
+</section>
+
+<section id="prof" hidden><h2>Profil</h2><div id="info"></div><label>Kunlik kkal me’yori (bo‘sh qoldirsangiz, avtomatik)<input id="myk" type="number" inputmode="numeric"></label><button class="wide" id="ksave">Me’yorni saqlash</button><p class="m" id="kmsg" role="status"></p><button class="pri wide" id="edit">Ma’lumotlarni o‘zgartirish</button><button class="wide" id="close">Yopish</button><button class="wide" id="gout">Akkauntdan chiqish</button></section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app-check.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAI,getGenerativeModel,GoogleAIBackend} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-ai.js";
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const F=['city','sex','age','kg','cm','field','eng','goal','eng2','bad'];
+let D={},col=null,sample=null,view='day',ready=false;
+const fail=m=>{$('err').textContent=m;$('err').hidden=!m};
+async function put(id,v){const old=D[id];v?D[id]=v:delete D[id];draw();
+ try{if(col){v?await col.doc(id).set(v):await col.doc(id).delete()}else localStorage.setItem('kr',JSON.stringify(D));fail('')}
+ catch(e){old?D[id]=old:delete D[id];draw();fail('Saqlanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}}
+const uid=p=>p+Date.now()+Math.random().toString(36).slice(2,6);
+function show(s){for(const i of['s0','s1','s2','app','prof'])$(i).hidden=i!==s;$('pb').hidden=s!=='app';fail('')}
+function calc(p){const b=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='m'?5:-161),t=b*1.375;let k=t;
+ if(p.age>=18){if(p.goal<p.kg)k=Math.max(t-500,b,p.sex==='m'?1500:1200);else if(p.goal>p.kg)k=t+300}
+ const auto=Math.round(k/10)*10,min=p.age<18?auto:p.sex==='m'?1500:1200;return{auto,min,k:p.myk?Math.max(p.myk,min):auto,t:Math.round(t)}}
+function makePlan(p){const k=calc(p).k,f=p.field||'mutaxassislik';
+ return[['06:00','Uyg‘onish',1],['06:10','Suv ichish va 30 daqiqa tez yurish'],['07:00',`Nonushta, ~${Math.round(k*.3)} kkal`,1],['08:00',`O‘qish yoki ish: ${f}`],['13:00',`Tushlik, ~${Math.round(k*.4)} kkal`,1],['14:00',`${f}: mustaqil tayyorgarlik`],['16:00',`Ingliz tili (${p.eng2}): 20 ta yangi so‘z va @1`],['17:30','Sport yoki piyoda yurish, 40 daqiqa'],['19:00',`Kechki ovqat, ~${Math.round(k*.3)} kkal`,1],['20:00',`Ingliz tili: @2`],['21:30','Ertangi ishlarni yozish, telefonni qo‘yish'],['22:00','Uyquga yotish',1]].map(([t,n,m],i)=>({id:'a'+i,t,n,m:!!m}))}
+function draw(){const p=D.p;if(!ready||!p)return;const td=day(),c=calc(p),all=Object.entries(D);
+ const done=D['d'+td]||{},w=new Date().getDay(),sk=['Listening','Reading','Writing','Speaking'];
+ const row=(id,on,t,n,del)=>`<div class="item"><button class="ck ${on?'on':''}" data-ck="${id}" aria-pressed="${!!on}" aria-label="Bajarildi">✓</button>${t?`<span class="t">${esc(t)}</span>`:''}<span class="n">${esc(n)}</span>${del?`<button class="x" data-del="${del}" aria-label="O‘chirish">✕</button>`:''}</div>`;
+ const plan=[...p.plan].sort((a,b)=>a.t.localeCompare(b.t));
+ $('plan').innerHTML=plan.map(x=>row(x.id,done[x.id],x.t,x.n.replace(/~\d+/,'~'+Math.round(c.k*(x.id==='a4'?.4:.3))).replace('@1',sk[w%4]+' mashqi').replace('@2',sk[(w+2)%4]+' mashqi, 40 daqiqa'),x.m?'':x.id)).join('');
+ $('habits').innerHTML=p.bad.split(',').map(s=>s.trim()).filter(Boolean).map(h=>row('h:'+h,done['h:'+h],'',h)).join('')||'<p class="m">Profilda odat qo‘shing.</p>';
+ const met=n=>Object.values(D['d'+day(-n)]||{}).filter(v=>v===true).length>=5;let streak=0;for(let n=met(0)?0:1;met(n);n++)streak++;
+ const tr=(key,label,step,unit,goal)=>{const v=done[key]||0;return`<div class="item"><span class="n">${label}: <b>${v}/${goal}</b> ${unit} ${v>=goal?'✅':''}</span><button data-add="${key}:-${step}" aria-label="${label} kamaytirish">−</button><button data-add="${key}:${step}" aria-label="${label} qo‘shish">+${step}</button></div>`};
+ $('track').innerHTML=tr('water','Suv',1,'stakan',8)+tr('sport','Harakat',10,'daqiqa',60)+`<p class="m">Ketma-ket ${streak} kun. Kuniga kamida 5 ta galochka qo‘ysangiz, kun hisoblanadi.</p>`;
+ $('dsum').innerHTML=`<div class="big">${plan.filter(x=>done[x.id]).length}/${plan.length}</div>bugungi mashg‘ulot bajarildi`;
+ const ts=all.filter(([i])=>i[0]==='t').map(([i,v])=>({i,...v})).filter(x=>x.date>=td||!x.done).sort((a,b)=>a.date.localeCompare(b.date));
+ $('tasks').innerHTML=ts.map(x=>row(x.i,x.done,x.date===td?'Bugun':x.date===day(1)?'Erta':x.date.slice(5),x.n,x.i)).join('')||'<p class="m">Hali vazifa yo‘q. Uxlashdan oldin ertangi ishlarni yozing.</p>';
+ const fs=all.filter(([i,v])=>i[0]==='f'&&v.date===td),sum=fs.reduce((a,[,v])=>a+v.k,0),left=c.k-sum;
+ $('csum').innerHTML=`<div class="big">${Math.abs(left)} kkal</div>${left>=0?'qoldi':'ortiqcha'}. Yeyildi: ${sum}, me’yor: ${c.k}`;
+ $('over').hidden=left>=0;$('over').textContent=`Me’yordan ${-left} kkal oshdi. Bugun ortiqcha yemang. Ertaga odatdagidek ovqatlaning, o‘zingizni och qoldirmang.`;
+ $('foods').innerHTML=fs.map(([i,v])=>`<div class="item"><span class="n">${esc(v.n)}</span><b>${v.k} kkal</b><button class="x" data-del="${i}" aria-label="O‘chirish">✕</button></div>`).join('');
+ const weeks=Math.ceil(Math.abs(p.kg-p.goal)*7700/Math.max(1,Math.abs(c.t-c.k))/7);
+ $('info').innerHTML=`<p>${esc(p.city)}, ${p.age} yosh, ${p.kg} kg → ${p.goal} kg, ${p.cm} sm<br>${esc(p.field)}<br>Ingliz tili: ${p.eng} → ${p.eng2}<br>Kunlik me’yor: ${c.k} kkal</p><p class="m">${p.age<18?'18 yoshgacha kaloriya kamaytirilmaydi. Vazn bo‘yicha shifokorga murojaat qiling.':c.k<c.t&&p.kg>p.goal?`Taxminan ${weeks} hafta kerak. Bu hisob taxminiy.`:''}</p>`;
+}
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;tab()};
+function tab(){for(const v of['day','task','cal'])$(v).hidden=v!==view;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view))}
+function fill(){const p=D.p;if(p)F.forEach(f=>$(f).value=p[f])}
+$('next').onclick=()=>{if(!$('city').value.trim()||!(+$('age').value>=13&&+$('age').value<=90)||!(+$('kg').value>=35&&+$('kg').value<=250)||!(+$('cm').value>=130&&+$('cm').value<=230))return fail('Turar joy, yosh (13–90), vazn va bo‘yni to‘g‘ri kiriting.');show('s2')};
+$('back').onclick=()=>show('s1');$('pb').onclick=()=>{$('myk').value=D.p.myk||'';$('kmsg').textContent='';show('prof')};
+$('ksave').onclick=()=>{const v=Math.round(+$('myk').value),m=calc(D.p).min;if(v&&(v<m||v>5000))return $('kmsg').textContent=`${m} dan 5000 gacha son kiriting.`;put('p',{...D.p,myk:v||0});$('kmsg').textContent=v?'Me’yor saqlandi.':'Avtomatik me’yor qaytarildi.'};$('close').onclick=()=>show('app');$('edit').onclick=()=>{fill();show('s1')};
+$('save').onclick=()=>{const p={};F.forEach(f=>p[f]=['age','kg','cm','goal'].includes(f)?+$(f).value:$(f).value.trim());
+ if(!(p.goal>=35&&p.goal<=250))return fail('Maqsad vaznni kiriting.');
+ const min=Math.ceil(18.5*(p.cm/100)**2);if(p.goal<p.kg&&p.goal<min)return fail(`Bu bo‘y uchun ${min} kg dan past maqsad sog‘liqqa xavfli.`);
+ p.myk=D.p?.myk||0;p.plan=[...makePlan(p),...(D.p?D.p.plan.filter(x=>x.id[0]==='u'):[])];put('p',p);show('app');draw()};
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{ck,del,add}=b.dataset;
+ if(add){const[key,n]=add.split(':'),id='d'+day(),v={...D[id]};v[key]=Math.max(0,(v[key]||0)+ +n);put(id,v)}
+ if(ck){if(ck[0]==='t'&&D[ck])put(ck,{...D[ck],done:!D[ck].done});else{const k='d'+day(),v={...D[k]};v[ck]=!v[ck];put(k,v)}}
+ if(del){if(D[del])put(del,null);else put('p',{...D.p,plan:D.p.plan.filter(x=>x.id!==del)})}});
+$('padd').onclick=()=>{const t=$('pt').value,n=$('pn').value.trim();if(!t||!n)return;put('p',{...D.p,plan:[...D.p.plan,{id:uid('u'),t,n,m:false}]});$('pn').value=''};
+$('tadd').onclick=()=>{const n=$('tn').value.trim();if(!n)return;put(uid('t'),{n,date:$('td').value||day(1),done:false});$('tn').value=''};
+$('fadd').onclick=async()=>{let n=$('fn').value.trim(),k=Math.round(+$('fk').value);const img=$('fp').files[0],msg=$('fmsg'),btn=$('fadd');
+ if(!(k>0)){if(!n&&!img)return msg.textContent='Ovqat nomi, rasm yoki kkal kiriting.';
+  if(!sample)return msg.textContent='AI bu yerda ishlamayapti. Kkal ni o‘zingiz kiriting.';
+  btn.disabled=true;msg.textContent='Hisoblanyapti…';
+  try{const r=await sample.json(`Ovqat kaloriyasini bahola. Tavsif: "${n}". ${img?'Rasm ilova qilingan.':''} Faqat JSON qaytar: {"name":"qisqa o‘zbekcha nom","kcal":butun son}. Ovqat bo‘lmasa kcal=0.`,img?{images:[img]}:{});k=Math.round(+r.kcal);n=n||String(r.name);if(!(k>0))throw 0}
+  catch(e){btn.disabled=false;return msg.textContent='Aniqlab bo‘lmadi. Nomini aniqroq yozing yoki kkal kiriting.'}
+  btn.disabled=false}
+ put(uid('f'),{n:n||'Ovqat',k,date:day()});msg.textContent=`Qo‘shildi: ${k} kkal (taxminiy).`;$('fn').value=$('fk').value=$('fp').value=''};
+function start(){ready=true;$('load').hidden=true;if(D.p){show('app');tab();draw()}else show('s1')}
+// 1) Shu ikki qiymatni Firebase konsolidan olib qo‘ying
+const firebaseConfig={apiKey:"BU_YERGA",authDomain:"BU_YERGA",projectId:"BU_YERGA",appId:"BU_YERGA"};
+const RECAPTCHA_KEY="BU_YERGA";
+const fb=initializeApp(firebaseConfig);
+initializeAppCheck(fb,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
+const auth=getAuth(fb),fs=getFirestore(fb);
+const model=getGenerativeModel(getAI(fb,{backend:new GoogleAIBackend()}),{model:"gemini-3.8-flash",generationConfig:{responseMimeType:"application/json"}});
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+sample={json:async(text,o)=>{const parts=[text];for(const f of o.images||[])parts.push({inlineData:{data:await b64(f),mimeType:f.type}});return JSON.parse((await model.generateContent(parts)).response.text())}};
+$('td').value=day(1);
+$('gin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>fail('Kirib bo‘lmadi. Chrome yoki Safari’da ochib, qayta urinib ko‘ring.'));
+$('gout').onclick=()=>signOut(auth).then(()=>location.reload());
+let stop=null;
+onAuthStateChanged(auth,u=>{if(stop)stop();ready=false;D={};
+ if(!u){$('load').hidden=true;return show('s0')}
+ const ref=collection(fs,'users',u.uid,'items');
+ col={doc:id=>({set:v=>setDoc(doc(ref,id),v),delete:()=>deleteDoc(doc(ref,id))})};
+ stop=onSnapshot(ref,{includeMetadataChanges:true},s=>{if(!ready&&!s.docs.length&&s.metadata.fromCache)return;D={};s.docs.forEach(d=>D[d.id]=d.data());if(!ready)start();else draw()},()=>fail('Ma’lumotni yuklab bo‘lmadi. Firestore qoidalarini tekshiring.'))});
+</script>
