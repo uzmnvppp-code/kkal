@@ -26,6 +26,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}nav [
 <main>
 <header><h1>Kun Rejam</h1><button id="pb" hidden>Profil</button></header>
 <p id="load">Yuklanmoqda…</p>
+<p id="err" class="warn" role="alert" hidden></p>
 <section id="s0" hidden><p>Ma’lumotlaringiz barcha qurilmalarda saqlanishi uchun kiring.</p><button class="pri wide" id="gin">Google bilan kirish</button><button class="wide" id="localMode">Kirishsiz (shu qurilmada) davom etish</button></section>
 
 <section id="s1" hidden><h2>1/2. Hozirgi holatingiz</h2>
@@ -43,7 +44,6 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}nav [
 <label>Maqsad daraja (CEFR Multilevel)<select id="eng2"><option>B1</option><option selected>B2</option><option>C1</option></select></label>
 <label>Tashlamoqchi bo‘lgan odatlar (vergul bilan)<input id="bad" placeholder="kech uxlash, shirin ichimlik"></label>
 <button class="pri wide" id="save">Rejamni tuzish</button><button class="wide" id="back">Orqaga</button></section>
-<p id="err" class="warn" role="alert" hidden></p>
 
 <section id="app" hidden>
 <nav><button data-v="day">Kun tartibi</button><button data-v="task">Vazifalar</button><button data-v="cal">Kaloriya</button></nav>
@@ -75,6 +75,9 @@ const F=['city','sex','age','kg','cm','field','eng','goal','eng2','bad'];
 let D={},col=null,sample=null,view='day',ready=false,auth=null;
 const fail=m=>{$('err').textContent=m;$('err').hidden=!m};
 
+window.addEventListener('error',e=>{$('load').hidden=true;fail('Skript xatosi: '+(e.message||e.type))});
+window.addEventListener('unhandledrejection',e=>{$('load').hidden=true;fail('Kutilmagan xato: '+(e.reason?.code||e.reason?.message||e.reason||'tekshiring'))});
+
 function loadLocal(){try{D=JSON.parse(localStorage.getItem('kr')||'{}')||{}}catch{D={}}}
 function saveLocal(){try{localStorage.setItem('kr',JSON.stringify(D))}catch{}}
 
@@ -105,9 +108,9 @@ function makePlan(p){const k=calc(p).k,f=p.field||'mutaxassislik';
 function draw(){const p=D.p;if(!ready||!p)return;const td=day(),c=calc(p),all=Object.entries(D);
  const done=D['d'+td]||{},w=new Date().getDay(),sk=['Listening','Reading','Writing','Speaking'];
  const row=(id,on,t,n,del)=>`<div class="item"><button class="ck ${on?'on':''}" data-ck="${id}" aria-pressed="${!!on}" aria-label="Bajarildi">✓</button>${t?`<span class="t">${esc(t)}</span>`:''}<span class="n">${esc(n)}</span>${del?`<button class="x" data-del="${del}" aria-label="O‘chirish">✕</button>`:''}</div>`;
- const plan=[...p.plan].sort((a,b)=>a.t.localeCompare(b.t));
+ const plan=[...(p.plan||[])].sort((a,b)=>a.t.localeCompare(b.t));
  $('plan').innerHTML=plan.map(x=>row(x.id,done[x.id],x.t,x.n.replace(/~\d+/,'~'+Math.round(c.k*(x.id==='a4'?.4:.3))).replace('@1',sk[w%4]+' mashqi').replace('@2',sk[(w+2)%4]+' mashqi, 40 daqiqa'),x.m?'':x.id)).join('');
- $('habits').innerHTML=p.bad.split(',').map(s=>s.trim()).filter(Boolean).map(h=>row('h:'+h,done['h:'+h],'',h)).join('')||'<p class="m">Profilda odat qo‘shing.</p>';
+ $('habits').innerHTML=(p.bad||'').split(',').map(s=>s.trim()).filter(Boolean).map(h=>row('h:'+h,done['h:'+h],'',h)).join('')||'<p class="m">Profilda odat qo‘shing.</p>';
  const met=n=>Object.values(D['d'+day(-n)]||{}).filter(v=>v===true).length>=5;let streak=0;for(let n=met(0)?0:1;met(n);n++)streak++;
  const tr=(key,label,step,unit,goal)=>{const v=done[key]||0;return`<div class="item"><span class="n">${label}: <b>${v}/${goal}</b> ${unit} ${v>=goal?'✅':''}</span><button data-add="${key}:-${step}" aria-label="${label} kamaytirish">−</button><button data-add="${key}:${step}" aria-label="${label} qo‘shish">+${step}</button></div>`};
  $('track').innerHTML=tr('water','Suv',1,'stakan',8)+tr('sport','Harakat',10,'daqiqa',60)+`<p class="m">Ketma-ket ${streak} kun. Kuniga kamida 5 ta galochka qo‘ysangiz, kun hisoblanadi.</p>`;
@@ -132,14 +135,14 @@ $('close').onclick=()=>show('app');$('edit').onclick=()=>{fill();show('s1')};
 $('save').onclick=()=>{const p={};F.forEach(f=>p[f]=['age','kg','cm','goal'].includes(f)?+$(f).value:$(f).value.trim());
  if(!(p.goal>=35&&p.goal<=250))return fail('Maqsad vaznni kiriting.');
  const min=Math.ceil(18.5*(p.cm/100)**2);if(p.goal<p.kg&&p.goal<min)return fail(`Bu bo‘y uchun ${min} kg dan past maqsad sog‘liqqa xavfli.`);
- p.myk=D.p?.myk||0;p.plan=[...makePlan(p),...(D.p?D.p.plan.filter(x=>x.id[0]==='u'):[])];put('p',p);show('app');tab();draw()};
+ p.myk=D.p?.myk||0;p.plan=[...makePlan(p),...(D.p?(D.p.plan||[]).filter(x=>x.id[0]==='u'):[])];put('p',p);show('app');tab();draw()};
 
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{ck,del,add}=b.dataset;
  if(add){const[key,n]=add.split(':'),id='d'+day(),v={...D[id]};v[key]=Math.max(0,(v[key]||0)+ +n);put(id,v)}
  if(ck){if(ck[0]==='t'&&D[ck])put(ck,{...D[ck],done:!D[ck].done});else{const k='d'+day(),v={...D[k]};v[ck]=!v[ck];put(k,v)}}
- if(del){if(D[del])put(del,null);else put('p',{...D.p,plan:D.p.plan.filter(x=>x.id!==del)})}});
+ if(del){if(D[del])put(del,null);else put('p',{...D.p,plan:(D.p.plan||[]).filter(x=>x.id!==del)})}});
 
-$('padd').onclick=()=>{const t=$('pt').value,n=$('pn').value.trim();if(!t||!n)return;put('p',{...D.p,plan:[...D.p.plan,{id:uid('u'),t,n,m:false}]});$('pn').value=''};
+$('padd').onclick=()=>{const t=$('pt').value,n=$('pn').value.trim();if(!t||!n)return;put('p',{...D.p,plan:[...(D.p.plan||[]),{id:uid('u'),t,n,m:false}]});$('pn').value=''};
 $('tadd').onclick=()=>{const n=$('tn').value.trim();if(!n)return;put(uid('t'),{n,date:$('td').value||day(1),done:false});$('tn').value=''};
 $('fadd').onclick=async()=>{let n=$('fn').value.trim(),k=Math.round(+$('fk').value);const img=$('fp').files[0],msg=$('fmsg'),btn=$('fadd');
  if(!(k>0)){if(!n&&!img)return msg.textContent='Ovqat nomi, rasm yoki kkal kiriting.';
@@ -152,8 +155,8 @@ $('fadd').onclick=async()=>{let n=$('fn').value.trim(),k=Math.round(+$('fk').val
 
 function start(){ready=true;$('load').hidden=true;if(D.p){show('app');tab();draw()}else show('s1')}
 
-// 1) Haqiqiy Firebase qiymatlarini kiriting (bo‘sh qolsa Local rejim ishlaydi)
 const firebaseConfig={apiKey:"AIzaSyALfBEdGHJWFvEFoPvVTohA8JTUGviJ5-A",authDomain:"kkal-ffb0f.firebaseapp.com",projectId:"kkal-ffb0f",appId:"1:1051031586273:web:4d230ba2dd5424ebeb7ea0"};
+const RECAPTCHA_KEY="";
 const hasFirebase=Object.values(firebaseConfig).every(v=>v&&v!=="BU_YERGA");
 
 $('td').value=day(1);
@@ -190,12 +193,13 @@ if(!hasFirebase){
     if(!u){$('load').hidden=true;return show('s0')}
     const ref=collection(fs,'users',u.uid,'items');
     col={doc:id=>({set:v=>setDoc(doc(ref,id),v),delete:()=>deleteDoc(doc(ref,id))})};
-    stop=onSnapshot(ref,{includeMetadataChanges:true},s=>{
-      if(!ready&&!s.docs.length&&s.metadata.fromCache)return;
+    stop=onSnapshot(ref,s=>{
       D={};s.docs.forEach(d=>D[d.id]=d.data());
       if(!ready)start();else draw();
     },e=>{
       console.error(e);
+      $('load').hidden=true;
+      show('s0');
       fail('Ma’lumotni yuklab bo‘lmadi. Firestore qoidalarini tekshiring.');
     });
   });
